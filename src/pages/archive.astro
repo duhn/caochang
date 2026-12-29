@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, formatDate, groupByYear, readingTime, postUrl } from '../lib/posts';
+
+const posts = await getAllPosts();
+const grouped = groupByYear(posts);
+---
+<BaseLayout title="归档" description="我的草场的全部文章，按年份归档。">
+  <section class="page wrap">
+    <header class="page-head">
+      <p class="cmd"><span class="prompt">$</span> ls -l --sort=time archive/</p>
+      <h1 class="page-title brush">归档</h1>
+      <p class="page-desc">共 {posts.length} 篇文章。时间不会倒流，但列表可以倒着排。</p>
+    </header>
+
+    {
+      grouped.length === 0 && <p class="empty-note">还没有文章，先去种一篇吧。</p>
+    }
+
+    {
+      grouped.map(({ year, posts: list }) => (
+        <section class="archive-year" aria-label={`${year} 年`}>
+          <h2 class="year-marker">
+            {year}
+            <span class="year-count">{list.length} 篇</span>
+          </h2>
+          <ul class="archive-list">
+            {list.map((post) => (
+              <li>
+                <a href={postUrl(post)}>
+                  <span class="a-date">{formatDate(post.data.date)}</span>
+                  <span class="a-title">{post.data.title}</span>
+                  <span class="a-dots" aria-hidden="true"></span>
+                  <span class="a-time">{readingTime(post.body)} min</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</BaseLayout>

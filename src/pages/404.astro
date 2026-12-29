@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sheep from '../components/Sheep.astro';
+---
+<BaseLayout title="页面走丢了" description="这个页面不在草场里。" noindex>
+  <section class="notfound wrap">
+    <p class="cmd"><span class="prompt">$</span> open /this-page</p>
+    <p class="notfound-code">4<span>0</span>4</p>
+    <h1 class="notfound-title brush">迷路的羊</h1>
+    <p class="notfound-msg"><span class="err">bash:</span> /this-page: No such file or directory</p>
+    <Sheep class="notfound-sheep" />
+    <div class="notfound-actions">
+      <a class="btn-sketch primary" href="/">回到首页 <span aria-hidden="true">→</span></a>
+      <a class="btn-sketch" href="/archive/">翻翻归档</a>
+    </div>
+  </section>
+</BaseLayout>

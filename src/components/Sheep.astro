@@ -1,0 +1,11 @@
+---
+import SheepShape from './SheepShape.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<svg class={className} viewBox="0 0 200 150" role="img" aria-label="一只站在草地上的手绘小羊">
+  <SheepShape />
+</svg>

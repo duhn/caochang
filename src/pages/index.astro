@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MeadowScene from '../components/MeadowScene.astro';
+import PostRow from '../components/PostRow.astro';
+import { getAllPosts } from '../lib/posts';
+import { SITE } from '../consts';
+
+const posts = await getAllPosts();
+const latest = posts.slice(0, 4);
+---
+<BaseLayout>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="hero-cmd">
+        <span class="prompt">shancaolv@caochang:~$</span> whoami<span class="cursor" aria-hidden="true"></span>
+      </p>
+      <h1 class="hero-title"><span class="brush">我的草场</span></h1>
+      <p class="hero-sub">{SITE.tagline}</p>
+      <p class="hero-desc">
+        写代码，也写一些慢慢长大的想法。这里是 {SITE.author} 的个人博客，没有算法推荐，只有按时间排好的文章。
+      </p>
+      <div class="hero-actions">
+        <a class="btn-sketch primary" href="/archive/">读文章 <span aria-hidden="true">→</span></a>
+        <a class="btn-sketch" href="/rss.xml">RSS</a>
+        <a class="btn-sketch" href={SITE.github} rel="me noopener" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <MeadowScene />
+    </div>
+  </section>
+
+  <section class="home-posts wrap" aria-labelledby="latest-title">
+    <div class="section-head">
+      <p class="cmd"><span class="prompt">$</span> ls -lt posts/ | head -{latest.length}</p>
+      <h2 class="section-title" id="latest-title">最近长出来的</h2>
+    </div>
+    {
+      latest.length > 0 ? (
+        <ol class="post-list">
+          {latest.map((post, i) => (
+            <PostRow post={post} index={i + 1} />
+          ))}
+        </ol>
+      ) : (
+        <p class="empty-note">草场还空着，第一篇文章正在发芽。</p>
+      )
+    }
+    <a class="more-link" href="/archive/">全部文章 <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="manifesto wrap">
+    <div class="manifesto-card">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path
+          d="M32 8 V56 M12 20 L52 44 M52 20 L12 44 M32 8 L26 16 M32 8 L38 15 M32 56 L26 48 M32 56 L38 49"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+      <div>
+        <p>
+          <strong>这里没有算法，也没有推荐流。</strong>只有按时间排好的文章，和偶尔冒出来的草。慢慢写，慢慢长；不追更新频率，只留下值得被翻出来的东西。
+        </p>
+        <p class="manifesto-sign">— take your time, stay a while.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

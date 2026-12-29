@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getAllPosts, getAllTags, tagUrl } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const tags = getAllTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.name },
+    props: { tag: tag.name, posts: posts.filter((p) => p.data.tags.includes(tag.name)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const allTags = getAllTags(await getAllPosts());
+---
+<BaseLayout title={`#${tag}`} description={`标签「${tag}」下的全部文章。`}>
+  <section class="page wrap">
+    <header class="page-head">
+      <p class="cmd"><span class="prompt">$</span> grep -rl "{tag}" posts/</p>
+      <h1 class="page-title"><span class="accent">#</span><span class="brush">{tag}</span></h1>
+      <p class="page-desc">共 {posts.length} 篇文章带着这个标签。</p>
+    </header>
+
+    <ol class="post-list">
+      {posts.map((post, i) => <PostRow post={post} index={i + 1} />)}
+    </ol>
+
+    <div class="tag-cloud" style="margin-top:2.5rem">
+      {
+        allTags
+          .filter((t) => t.name !== tag)
+          .slice(0, 8)
+          .map((t) => (
+            <a class="tag-chip" href={tagUrl(t.name)}>
+              {t.name}
+              <span class="tag-count">{t.count}</span>
+            </a>
+          ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,68 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<g class={className}>
+  <!-- legs -->
+  <path
+    d="M62 99 C62 108 62 114 60 124 M80 101 C80 110 81 116 80 125 M118 101 C118 110 117 116 119 125 M136 99 C137 108 137 114 140 123"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"></path>
+  <!-- hoof ticks -->
+  <path
+    d="M56 125 L64 125 M76 126 L84 126 M115 126 L123 126 M136 124 L144 124"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"></path>
+  <!-- fluffy body -->
+  <path
+    d="M47 80 C34 63 49 46 66 51 C72 33 98 29 110 42 C126 31 148 40 147 57 C162 59 166 78 153 88 C158 101 142 110 128 103 L64 103 C48 105 38 92 47 80 Z"
+    fill="var(--paper-raised)"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <!-- wool curls -->
+  <path
+    d="M70 65 C74 60 80 61 82 66 M95 56 C100 51 107 53 108 59 M124 62 C129 58 136 61 136 67 M88 84 C93 78 102 80 103 87 M118 86 C122 81 130 82 131 88"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    opacity="0.6"></path>
+  <!-- head -->
+  <path
+    d="M147 63 C154 52 172 52 180 62 C187 70 186 83 176 89 C166 94 152 90 147 80 C144 74 144 68 147 63 Z"
+    fill="var(--paper-raised)"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linejoin="round"></path>
+  <!-- ear -->
+  <path
+    d="M151 62 C142 54 135 57 139 66 C141 69 146 68 150 66"
+    fill="var(--paper-raised)"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <!-- eye, nose, mouth -->
+  <circle cx="171" cy="68" r="2.1" fill="currentColor"></circle>
+  <path
+    d="M180 78 C180 81 177 82 175 80 M171 84 C167 89 162 88 159 85"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"></path>
+  <!-- tail -->
+  <path
+    d="M45 74 C39 68 34 72 37 78"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.3"
+    stroke-linecap="round"></path>
+</g>

@@ -1,0 +1,36 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, readingTime, postUrl } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  index: number;
+}
+const { post, index } = Astro.props;
+const minutes = readingTime(post.body);
+const date = formatDate(post.data.date);
+---
+<li class="post-row">
+  <a class="post-row-link" href={postUrl(post)}>
+    <span class="post-index">{String(index).padStart(3, '0')}</span>
+    <span class="post-row-main">
+      <span class="post-row-title">{post.data.title}</span>
+      <span class="post-row-summary">{post.data.summary}</span>
+      <span class="post-row-meta">
+        <time datetime={post.data.date.toISOString()}>{date}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} 分钟</span>
+        {
+          post.data.tags.length > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="post-tag">{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+            </>
+          )
+        }
+        {post.data.draft && <span class="draft-badge">草稿</span>}
+      </span>
+    </span>
+    <span class="post-row-arrow" aria-hidden="true">→</span>
+  </a>
+</li>

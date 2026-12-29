@@ -1,0 +1,86 @@
+---
+title: 一篇文章就是一次 commit
+date: 2026-12-12
+tags: [工程, Astro]
+summary: 从新建一个 .mdx 到自动上线，这套博客的内容流水线是怎么跑的。
+draft: false
+---
+
+这个博客没有后台。写完一篇文章并推送到仓库，CI 跑完检查、构建自动完成，新文章就上线了。这篇文章拆一下这条流水线。
+
+## frontmatter 契约
+
+每篇文章的头部都固定五个字段，不多也不少：
+
+```yaml
+---
+title: 一篇文章就是一次 commit
+date: 2026-12-12
+tags: [工程, Astro]
+summary: 从新建一个 .mdx 到自动上线，这套流水线是怎么跑的。
+draft: false
+---
+```
+
+`draft` 为 `true` 时，文章只会在本地开发时出现，不会进入正式构建，也不会出现在归档、标签和 RSS 里。这一点在内容集合的 schema 里强制校验，拼错字段或者日期写坏了，构建会直接报错。
+
+## 目录结构
+
+内容与代码分开存放：
+
+```text
+src/
+├── content/posts/        # 文章，一篇一个 .mdx
+├── pages/                # 路由：文章、归档、标签、关于、RSS
+├── layouts/              # 页面骨架
+├── components/           # 页头、页脚、小羊、目录……
+├── lib/posts.ts          # 排序、标签、归组、阅读时间
+└── styles/global.css     # 设计 tokens 与全部样式
+```
+
+想加一篇文章，只需要在 `src/content/posts/` 下新建文件，不需要改路由，也不需要改配置。
+
+## 渲染与目录
+
+文章页用动态路由生成，构建时把全部文章列出来。正文通过 MDX 渲染，标题会自动生成锚点，右侧目录直接复用这些标题：
+
+```astro
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+```
+
+目录高亮用 `IntersectionObserver` 监听标题进入视口，不依赖任何前端框架，页面里只有几 KB 的原生脚本。
+
+## RSS 与 sitemap
+
+RSS 用官方集成生成，只包含已发布的文章；sitemap 在构建结束时自动产出。表单里没有人，但爬虫和 RSS 阅读器都能找到每一棵草。
+
+## 上线
+
+推送之后，GitHub Actions 会依次安装依赖、执行类型检查、构建站点，再交给 Cloudflare Pages 发布。PR 会先得到一份预览地址，确认没问题再合并。
+
+```yaml
+- run: npm ci
+- run: npm run check
+- run: npm run build
+```
+
+## 写一篇的完整步骤
+
+```bash
+# 1. 开一个新文件
+$EDITOR src/content/posts/my-new-post.mdx
+
+# 2. 本地预览
+npm run dev
+
+# 3. 检查与构建
+npm run check && npm run build
+
+# 4. 提交并推送，剩下的交给 CI
+git add src/content/posts/my-new-post.mdx
+git commit -m "post: my new post"
+git push
+```
+
+整个流程里最重的一步是写内容本身，其余的都尽量交给自动化和约定。

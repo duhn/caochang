@@ -1,0 +1,59 @@
+---
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: '首页', match: (p: string) => p === '/' },
+  { href: '/archive/', label: '归档', match: (p: string) => p.startsWith('/archive') || p.startsWith('/posts') },
+  { href: '/tags/', label: '标签', match: (p: string) => p.startsWith('/tags') },
+  { href: '/about/', label: '关于', match: (p: string) => p.startsWith('/about') },
+];
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="我的草场 — 返回首页">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <path
+          d="M6 24 C7 17 4 12 7 5 M12 24 C13 17 17 13 16 7 M18 24 C19 18 16 15 21 10 M23 24 C23 20 22 17 25 15"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+        <path d="M2 24 H25" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span class="brand-brush">我的草场</span>
+      <span class="brand-mono">~/caochang</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      {
+        nav.map((item) => (
+          <a href={item.href} aria-current={item.match(path) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色模式" title="切换深浅色">
+      <span aria-hidden="true" data-theme-icon>◐</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const icons = ['◐', '◑'];
+  const syncIcon = () => {
+    document.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => {
+      el.textContent = root.dataset.theme === 'dark' ? '◑' : '◐';
+    });
+  };
+  syncIcon();
+  document.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest('[data-theme-toggle]');
+    if (!btn) return;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    syncIcon();
+  });
+  void icons;
+</script>

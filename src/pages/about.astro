@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+---
+<BaseLayout title="关于" description="关于我的草场和它的主人 shancaolv。">
+  <section class="page wrap">
+    <header class="page-head">
+      <p class="cmd"><span class="prompt">$</span> cat about.md</p>
+      <h1 class="page-title brush">关于</h1>
+    </header>
+
+    <div class="about-grid">
+      <div class="about-prose">
+        <p>你好，我是 <strong>shancaolv</strong>。这里是我的草场，用来存放写下的文字、折腾过的代码，还有一些还在生长的想法。</p>
+        <p>「草场」听起来比「博客」松一点。不追热点，也不定更新频率；想写的时候就来种一篇，没话可说的时候就让它晒晒太阳。</p>
+        <p>这个站点用 Astro + MDX 静态生成，文章本质上是仓库里的一个 <code>.mdx</code> 文件；样式是手写的 CSS tokens，视觉上想在终端等宽和手绘线条之间找一点平衡。</p>
+        <p>想聊天、指个错别字，或者只是路过打个招呼，都可以去 <a href={SITE.github} rel="me noopener" target="_blank">GitHub</a> 找我。</p>
+      </div>
+
+      <aside class="about-side">
+        <div class="yaml-card">
+          <div class="yaml-head"><span class="yaml-dot"></span>about.yaml</div>
+          <pre><span class="y-key">name</span>:    <span class="y-val">shancaolv</span>
+<span class="y-key">site</span>:    <span class="y-val">我的草场</span>
+<span class="y-key">github</span>:  <span class="y-val"><a href={SITE.github} rel="me noopener" target="_blank">duhn</a></span>
+<span class="y-key">stack</span>:   <span class="y-val">Astro · MDX · CSS</span>
+<span class="y-key">status</span>:  <span class="y-val">持续生长中</span></pre>
+        </div>
+
+        <ul class="about-facts">
+          <li><span class="k">署名</span><span>shancaolv</span></li>
+          <li><span class="k">GitHub</span><a href={SITE.github} rel="me noopener" target="_blank">github.com/duhn</a></li>
+          <li><span class="k">订阅</span><a href="/rss.xml">/rss.xml</a></li>
+          <li><span class="k">更新</span><span>随缘，但认真</span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

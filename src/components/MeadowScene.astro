@@ -1,0 +1,106 @@
+---
+import SheepShape from './SheepShape.astro';
+---
+<svg viewBox="0 0 540 440" role="img" aria-label="手绘草场：太阳、终端窗口和一只站在草地上的小羊" fill="none">
+  <!-- birds -->
+  <path
+    d="M250 56 C256 50 261 50 266 55 C271 50 276 51 281 57 M300 86 C305 81 309 81 313 85 C317 81 321 82 325 87"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    opacity="0.55"></path>
+
+  <!-- sun -->
+  <g>
+    <circle cx="430" cy="82" r="34" fill="var(--sun)" stroke="currentColor" stroke-width="2.4" opacity="0.95"></circle>
+    <path
+      d="M430 30 C427 22 434 20 434 28 M477 52 C484 46 489 51 481 56 M489 98 C497 100 496 107 488 104 M446 128 C448 136 441 139 440 130 M398 127 C391 133 386 128 394 122 M374 92 C366 93 365 86 374 85 M384 47 C379 40 385 35 389 43 M410 60 C406 66 401 63 407 57"
+      stroke="currentColor"
+      stroke-width="2.1"
+      stroke-linecap="round"></path>
+    <path
+      d="M420 82 C424 74 438 74 441 83 C444 92 431 97 424 91 C418 86 422 78 431 79"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      opacity="0.55"></path>
+  </g>
+
+  <!-- floating terminal window -->
+  <g transform="translate(24 106) rotate(-2.6)">
+    <rect x="5" y="7" width="232" height="116" rx="10" fill="var(--ink)" opacity="0.12"></rect>
+    <rect x="0" y="0" width="232" height="116" rx="10" fill="#14201a" stroke="currentColor" stroke-width="2.2"></rect>
+    <path d="M0 30 H232" stroke="#2b3f34" stroke-width="1.5"></path>
+    <circle cx="17" cy="15" r="4" fill="#e0623b"></circle>
+    <circle cx="31" cy="15" r="4" fill="#efc14f"></circle>
+    <circle cx="45" cy="15" r="4" fill="#7fd48c"></circle>
+    <text x="14" y="57" fill="#9bd36a" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5">$ ls posts/</text>
+    <text x="14" y="78" fill="#e6efe3" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5">hello-caochang.mdx</text>
+    <text x="14" y="98" fill="#7f9a89" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5">草长出来了</text>
+    <rect class="term-cursor" x="94" y="87" width="7" height="12" fill="#9bd36a"></rect>
+  </g>
+
+  <!-- annotation + arrow -->
+  <text
+    x="52"
+    y="292"
+    fill="var(--ink-muted)"
+    font-family="'Caveat', cursive"
+    font-size="30"
+    font-weight="600"
+    transform="rotate(-4 52 292)">slow down,</text>
+  <text
+    x="70"
+    y="322"
+    fill="var(--ink-muted)"
+    font-family="'Caveat', cursive"
+    font-size="30"
+    font-weight="600"
+    transform="rotate(-4 70 322)">grass grows.</text>
+  <path
+    d="M206 318 C226 320 238 330 252 342 M252 342 L240 341 M252 342 L244 331"
+    stroke="var(--grass)"
+    stroke-width="2.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+
+  <!-- fence -->
+  <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.75">
+    <path d="M486 302 L488 352 M514 300 L513 350"></path>
+    <path d="M484 316 L516 313 M485 335 L515 332"></path>
+  </g>
+
+  <!-- ground line -->
+  <path
+    d="M10 352 C86 344 148 350 218 349 C296 348 352 352 424 349 C470 347 506 350 532 348"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"></path>
+
+  <!-- grass tufts -->
+  <g class="sway" stroke="var(--grass)" stroke-width="2" stroke-linecap="round">
+    <path d="M30 352 C31 342 26 336 30 326 M37 352 C38 343 43 338 42 329 M45 352 C45 345 42 340 48 334"></path>
+  </g>
+  <g class="sway sway-2" stroke="var(--grass)" stroke-width="2" stroke-linecap="round">
+    <path d="M164 350 C164 342 160 337 164 329 M171 350 C172 342 177 338 176 330 M179 350 C179 344 177 340 182 335"></path>
+  </g>
+  <g class="sway sway-3" stroke="var(--grass)" stroke-width="2" stroke-linecap="round">
+    <path d="M448 350 C449 341 444 336 448 327 M456 350 C457 342 462 338 461 330 M464 350 C463 344 466 340 470 334"></path>
+  </g>
+
+  <!-- sheep -->
+  <g transform="translate(238 214) scale(1.06)">
+    <SheepShape />
+  </g>
+
+  <style>
+    .term-cursor {
+      animation: term-blink 1.1s steps(2, start) infinite;
+    }
+    @keyframes term-blink {
+      to {
+        opacity: 0;
+      }
+    }
+  </style>
+</svg>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, getAllTags, tagUrl } from '../../lib/posts';
+
+const posts = await getAllPosts();
+const tags = getAllTags(posts);
+---
+<BaseLayout title="标签" description="按标签浏览我的草场里的文章。">
+  <section class="page wrap">
+    <header class="page-head">
+      <p class="cmd"><span class="prompt">$</span> ls tags/</p>
+      <h1 class="page-title brush">标签</h1>
+      <p class="page-desc">一共 {tags.length} 个标签。挑一个顺眼的点进去。</p>
+    </header>
+
+    {
+      tags.length > 0 ? (
+        <div class="tag-cloud">
+          {tags.map((tag) => (
+            <a class="tag-chip" href={tagUrl(tag.name)}>
+              {tag.name}
+              <span class="tag-count">{String(tag.count).padStart(2, '0')}</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p class="empty-note">还没有标签。给文章加上 tags，它们就会出现在这里。</p>
+      )
+    }
+  </section>
+</BaseLayout>
