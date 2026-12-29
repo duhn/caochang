@@ -1,0 +1,517 @@
+---
+import { getAllPosts, formatDate } from '../lib/posts';
+
+interface Props {
+  postId: string;
+}
+const { postId } = Astro.props;
+const posts = await getAllPosts();
+const postRows = posts
+  .map((p) => `${p.id}.mdx    ${formatDate(p.data.date)}    ${p.data.title}`)
+  .join('\n');
+const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))];
+---
+
+<header class="term-bar-wrap">
+  <div class="term-bar">
+    <div class="term-titleline">
+      <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="term-path">shancaolv@caochang: ~/posts/{postId}.mdx</span>
+      <span class="term-proto">READING</span>
+      <button class="term-theme" type="button" id="term-theme-btn" aria-label="切换深浅色模式" title="切换深浅色">
+        <span aria-hidden="true" data-theme-icon>◐</span>
+      </button>
+    </div>
+    <form class="term-form" id="term-form" autocomplete="off">
+      <label class="term-prompt" for="term-input">shancaolv@caochang:~$</label>
+      <input
+        id="term-input"
+        class="term-input"
+        name="cmd"
+        type="text"
+        placeholder="敲个命令，比如 help"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="终端命令输入"
+      />
+      <span class="term-hint hand" aria-hidden="true">try `help`</span>
+    </form>
+    <div class="term-chips" aria-label="快捷命令">
+      <button type="button" data-cmd="help">help</button>
+      <button type="button" data-cmd="ls posts">ls posts</button>
+      <button type="button" data-cmd="open archive">open archive</button>
+      <button type="button" data-cmd="cat about">cat about</button>
+      <button type="button" data-cmd="theme">theme</button>
+      <button type="button" data-cmd="top">top</button>
+    </div>
+    <div class="term-out" id="term-out" hidden role="status" aria-live="polite">
+      <button type="button" class="term-out-close" id="term-out-close" aria-label="关闭输出">esc</button>
+      <pre id="term-out-text"></pre>
+    </div>
+  </div>
+</header>
+
+<div class="term-status">
+  <span class="term-st-user">shancaolv@caochang</span>
+  <span class="term-st-bar" aria-hidden="true"><span id="st-fill">░░░░░░░░░░░░░░</span></span>
+  <span class="term-st-pct" id="st-pct" aria-hidden="true">0%</span>
+  <span class="term-st-ln" id="st-ln" aria-hidden="true">Ln 1/1</span>
+  <button type="button" class="term-st-top" id="st-top" aria-label="top 回到顶部">▲ top</button>
+</div>
+
+<script is:inline define:vars={{ postRows, tagNames }}>
+  (function () {
+    const root = document.documentElement;
+    const form = document.getElementById('term-form');
+    const input = document.getElementById('term-input');
+    const out = document.getElementById('term-out');
+    const outText = document.getElementById('term-out-text');
+    const outClose = document.getElementById('term-out-close');
+    const themeBtn = document.getElementById('term-theme-btn');
+    const fill = document.getElementById('st-fill');
+    const pct = document.getElementById('st-pct');
+    const ln = document.getElementById('st-ln');
+    const topBtn = document.getElementById('st-top');
+    const TOTAL = 14;
+    const postIds = postRows.split('\n').map(function (line) { return line.split('.mdx')[0].trim(); });
+
+    const show = function (text) {
+      outText.textContent = text;
+      out.hidden = false;
+    };
+    const close = function () {
+      out.hidden = true;
+    };
+    const go = function (url, note) {
+      show((note ? note + '\n' : '') + '→ ' + url);
+      setTimeout(function () { window.location.href = url; }, 420);
+    };
+
+    const routes = {
+      '~': '/',
+      home: '/',
+      archive: '/archive/',
+      tags: '/tags/',
+      about: '/about/',
+      '..': '/archive/',
+      '../': '/archive/'
+    };
+
+    const run = function (raw) {
+      const cmd = raw.trim();
+      if (!cmd) return;
+      input.value = '';
+      const parts = cmd.split(/\s+/);
+      const head = parts[0].toLowerCase();
+      const arg = parts.slice(1).join(' ');
+      const argLower = arg.toLowerCase();
+
+      if (head === 'help' || cmd === '?') {
+        show(
+          '可用命令\n' +
+          '  help                 查看这份帮助\n' +
+          '  ls / ls posts        列出文章\n' +
+          '  ls tags              列出标签\n' +
+          '  open <目标>          打开页面：home | archive | tags | about | <文章文件名>\n' +
+          '  cat about            看看关于页\n' +
+          '  theme                切换深浅色\n' +
+          '  top / bottom         回到顶部 / 底部\n' +
+          '  clear                收起输出\n\n' +
+          '小技巧：不在输入框时按 / 聚焦命令行，按 t 回到顶部，按 Esc 收起输出。'
+        );
+        return;
+      }
+      if (head === 'ls') {
+        if (argLower === 'tags') {
+          show('tags/\n' + tagNames.map(function (t) { return '  #' + t; }).join('\n'));
+        } else {
+          show('total ' + postIds.length + '\n' + postRows + '\n\n提示：open <文件名去掉 .mdx> 可以直接打开');
+        }
+        return;
+      }
+      if (head === 'cat' || head === 'open' || head === 'cd') {
+        const target = argLower.replace(/\.mdx$/, '').replace(/^posts\//, '').replace(/^\.\//, '');
+        if (!target || target === 'toc.txt') {
+          show('用法：' + head + ' <目标>，例如 ' + head + ' archive');
+          return;
+        }
+        if (routes[target]) {
+          go(routes[target]);
+          return;
+        }
+        if (postIds.indexOf(target) !== -1) {
+          go('/posts/' + target + '/');
+          return;
+        }
+        show('bash: ' + head + ': ' + arg + ': No such file or directory\n试试 help，或者 ls posts');
+        return;
+      }
+      if (head === 'theme') {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
+          el.textContent = next === 'dark' ? '◑' : '◐';
+        });
+        show('theme = ' + next);
+        return;
+      }
+      if (head === 'top') { close(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (head === 'bottom') { close(); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); return; }
+      if (head === 'clear' || head === 'reset') { close(); return; }
+      if (head === 'whoami') { show('shancaolv — 一个在终端里种草的 nerd'); return; }
+      if (head === 'date') { show(new Date().toString()); return; }
+      show('bash: ' + head + ': command not found\n试试 help，或者点上面的快捷命令。');
+    };
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      run(input.value);
+    });
+    outClose.addEventListener('click', close);
+    themeBtn.addEventListener('click', function () { run('theme'); });
+    document.querySelectorAll('[data-cmd]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        run(btn.getAttribute('data-cmd') || '');
+        input.focus({ preventScroll: true });
+      });
+    });
+    document.addEventListener('keydown', function (ev) {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+      if (ev.key === 'Escape') { close(); input.blur(); return; }
+      if (!typing && ev.key === '/') { ev.preventDefault(); input.focus({ preventScroll: true }); return; }
+      if (!typing && (ev.key === 't' || ev.key === 'T') && !ev.metaKey && !ev.ctrlKey) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      input.focus({ preventScroll: true });
+    });
+
+    let sections = [];
+    let ticking = false;
+    const update = function () {
+      ticking = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const filled = Math.round(ratio * TOTAL);
+      fill.textContent = '▓'.repeat(filled) + '░'.repeat(TOTAL - filled);
+      pct.textContent = Math.round(ratio * 100) + '%';
+      if (sections.length) {
+        let idx = 0;
+        for (let i = 0; i < sections.length; i++) {
+          if (sections[i].getBoundingClientRect().top <= window.innerHeight * 0.4) idx = i;
+        }
+        ln.textContent = 'Ln ' + String(idx + 1).padStart(2, '0') + '/' + String(sections.length).padStart(2, '0');
+      } else {
+        ln.textContent = '';
+      }
+    };
+    const onScroll = function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    const init = function () {
+      sections = Array.from(document.querySelectorAll('.post-body h2[id], .post-body h3[id]'));
+      update();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<style is:global>
+  .term-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    margin-top: 0.7rem;
+    padding: 0 1rem;
+    pointer-events: none;
+  }
+  .term-bar {
+    pointer-events: auto;
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    border: 1px solid var(--term-line);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22), 4px 4px 0 rgba(27, 41, 33, 0.12);
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+  :root[data-theme='dark'] .term-bar {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 4px 4px 0 rgba(0, 0, 0, 0.35);
+  }
+  .term-titleline {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 0.75rem;
+    background: var(--term-bg-2);
+    border-bottom: 1px solid var(--term-line);
+    font-size: 0.7rem;
+    color: var(--term-muted);
+  }
+  .term-dots {
+    display: inline-flex;
+    gap: 0.35rem;
+    flex: none;
+  }
+  .term-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e0623b;
+  }
+  .term-dots i:nth-child(2) {
+    background: var(--term-yellow);
+  }
+  .term-dots i:nth-child(3) {
+    background: var(--term-green);
+  }
+  .term-path {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .term-proto {
+    margin-left: auto;
+    flex: none;
+    padding: 0.08rem 0.5rem;
+    border: 1px solid var(--term-line);
+    border-radius: 999px;
+    color: var(--term-green);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
+  .term-theme {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    color: var(--term-fg);
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+  .term-theme:hover {
+    background: var(--term-line);
+  }
+  .term-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.62rem 0.85rem 0.55rem;
+  }
+  .term-prompt {
+    flex: none;
+    color: var(--term-green);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .term-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--term-fg);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    padding: 0.1rem 0;
+    caret-color: var(--term-green);
+  }
+  .term-input::placeholder {
+    color: var(--term-dim);
+  }
+  .term-input:focus-visible {
+    outline: none;
+  }
+  .term-hint {
+    flex: none;
+    color: var(--term-muted);
+    font-size: 1.05rem;
+    transform: rotate(-3deg);
+    opacity: 0.9;
+  }
+  .term-chips {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0 0.75rem 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .term-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .term-chips button {
+    flex: none;
+    padding: 0.16rem 0.55rem;
+    border: 1px solid var(--term-line);
+    border-radius: 5px;
+    color: var(--term-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  }
+  .term-chips button:hover {
+    color: var(--term-bg);
+    background: var(--term-green);
+    border-color: var(--term-green);
+  }
+  .term-out {
+    position: relative;
+    border-top: 1px dashed var(--term-line);
+    background: var(--term-bg-2);
+    max-height: 11.5rem;
+    overflow: auto;
+  }
+  .term-out pre {
+    margin: 0;
+    padding: 0.75rem 3.2rem 0.85rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.7;
+    color: var(--term-fg);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term-out-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.55rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--term-line);
+    border-radius: 4px;
+    color: var(--term-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+  .term-out-close:hover {
+    color: var(--term-fg);
+  }
+
+  .term-status {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: var(--term-bg);
+    border-top: 1px solid var(--term-line);
+    color: var(--term-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+  .term-st-user {
+    color: var(--term-green);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .term-st-bar {
+    color: var(--term-green);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .term-st-pct {
+    color: var(--term-fg);
+    font-weight: 600;
+    min-width: 2.4em;
+  }
+  .term-st-ln {
+    color: var(--term-dim);
+    white-space: nowrap;
+  }
+  .term-st-top {
+    margin-left: auto;
+    padding: 0.12rem 0.55rem;
+    border: 1px solid var(--term-line);
+    border-radius: 5px;
+    color: var(--term-fg);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .term-st-top:hover {
+    background: var(--term-green);
+    color: var(--term-bg);
+    border-color: var(--term-green);
+  }
+
+  body:has(.term-status) main {
+    z-index: 60;
+  }
+  body:has(.term-status) .site-footer {
+    padding-bottom: 4.6rem;
+  }
+
+  @media (max-width: 960px) {
+    .post-pasture .post-body {
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .term-bar-wrap {
+      margin-top: 0.4rem;
+      padding: 0 0.5rem;
+    }
+    .term-titleline {
+      padding: 0.32rem 0.65rem;
+    }
+    .term-form {
+      padding: 0.42rem 0.7rem 0.36rem;
+    }
+    .term-chips {
+      padding: 0 0.6rem 0.42rem;
+    }
+    .term-path {
+      display: none;
+    }
+    .term-proto {
+      margin-left: 0;
+    }
+    .term-theme {
+      margin-left: auto;
+    }
+    .term-prompt {
+      font-size: 0.74rem;
+    }
+    .term-input {
+      font-size: 0.8rem;
+    }
+    .term-hint {
+      display: none;
+    }
+    .term-status {
+      gap: 0.5rem;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.68rem;
+    }
+    .term-st-user,
+    .term-st-ln {
+      display: none;
+    }
+  }
+</style>

@@ -6,13 +6,17 @@ const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <nav class="toc-list" aria-label="目录">
-  {
-    items.map((h) => (
-      <li class:list={[`depth-${h.depth}`]}>
-        <a href={`#${h.slug}`} data-toc-link>
-          {h.text}
-        </a>
-      </li>
-    ))
-  }
+  <ol>
+    {
+      items.map((h, i) => (
+        <li class:list={[`depth-${h.depth}`]}>
+          <a href={`#${h.slug}`} data-toc-link>
+            <span class="toc-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="toc-tree" aria-hidden="true">{h.depth === 2 ? '├─' : '│  ├─'}</span>
+            <span class="toc-text">{h.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
 </nav>

@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
+import PostTerminal from '../../components/PostTerminal.astro';
+import Sheep from '../../components/Sheep.astro';
 import { getAllPosts, formatDate, readingTime, postUrl, tagUrl, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -24,9 +26,9 @@ const date = formatDate(post.data.date);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <BaseLayout title={post.data.title} description={post.data.summary} type="article">
-  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
+  <PostTerminal postId={post.id} />
 
-  <article class="post wrap">
+  <article class="post post-pasture wrap">
     <header class="post-header">
       <p class="crumb">
         <a href="/">~</a><span class="sep">/</span><a href="/archive/">posts</a><span class="sep">/</span>{post.id}
@@ -51,8 +53,11 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
     {
       toc.length > 0 && (
-        <details class="toc-mobile">
-          <summary>目录 · {toc.length} 节</summary>
+        <details class="toc-mobile term-toc" open>
+          <summary>
+            <span class="toc-p">$</span> cat toc.txt
+            <span class="toc-count">{toc.length} sections</span>
+          </summary>
           <Toc headings={headings} />
         </details>
       )
@@ -64,8 +69,10 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </div>
       {
         toc.length > 0 && (
-          <aside class="post-aside" aria-label="文章目录">
-            <p class="toc-label">cat toc.txt</p>
+          <aside class="post-aside term-toc" aria-label="文章目录">
+            <p class="toc-label">
+              cat toc.txt <span class="toc-count">{toc.length} sections</span>
+            </p>
             <Toc headings={headings} />
           </aside>
         )
@@ -73,9 +80,10 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     </div>
 
     <footer class="post-footer">
-      <div class="post-sign">
-        <span class="eof">— EOF —</span>
-        <span class="hand">thanks for reading</span>
+      <div class="post-end">
+        <p class="term-eof"><span class="p">$</span> echo "EOF" <span class="term-blink" aria-hidden="true">▌</span></p>
+        <p class="post-hand hand">thanks for scrolling — the sheep approves.</p>
+        <Sheep class="post-sheep" />
       </div>
       <nav class="post-nav" aria-label="相邻文章">
         {
@@ -104,30 +112,6 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 </BaseLayout>
 
 <script>
-  const fill = document.getElementById('reading-progress-fill');
-  let ticking = false;
-
-  const updateProgress = () => {
-    ticking = false;
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    if (fill) fill.style.transform = `scaleX(${ratio})`;
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateProgress);
-      }
-    },
-    { passive: true },
-  );
-  window.addEventListener('resize', updateProgress, { passive: true });
-  updateProgress();
-
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
   const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]'));
 
