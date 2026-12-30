@@ -39,7 +39,7 @@ draft: false
 - 文件路径就是文章 URL：`src/content/posts/hello-caochang.mdx` → `/posts/hello-caochang/`。
 - 可以用任意 Markdown / MDX 语法，也可以引入组件，例如 `import Callout from '../../components/Callout.astro'`。
 - 标题自动生成锚点和终端树形目录；代码块自动高亮并渲染成终端窗口样式；正文带行号。
-- 提交并推送到 `main` 后，CI 通过即自动上线。
+- 提交并推送到 `main` 后，CI 通过；配置好 `CLOUDFLARE_API_TOKEN` 后会自动上线（未配置时可由本机 `wrangler` 手动部署）。
 
 当前仓库自带 3 篇示例文章和 1 篇草稿（`draft: true`），正式启用前可以按需删除或改写。
 
@@ -102,10 +102,11 @@ Cloudflare Pages 项目 `caochang` 已创建，线上地址：https://caochang.p
 
 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 完成一次配置即可让后续 push 自动上线：
 
-1. 在 Cloudflare 创建 API Token（权限：Cloudflare Pages — Edit），在 Cloudflare 控制台复制 Account ID；
-2. 新建 Secret：`CLOUDFLARE_API_TOKEN`；
-3. Account ID 可以放 Secret `CLOUDFLARE_ACCOUNT_ID`，或放 Variable `CLOUDFLARE_ACCOUNT_ID`（workflow 两者都支持）；
-4. 可选 Variables：`CF_PAGES_PROJECT`（默认 `caochang`）、`SITE_URL`（默认 `https://caochang.pages.dev`，绑定自定义域名后改成实际地址）。
+1. 在 Cloudflare 控制台 `My Profile → API Tokens → Create Token → Create Custom Token` 创建 Token：权限选 `Account → Cloudflare Pages → Edit`，Account Resources 选自己的账号；
+2. 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 新建 Secret：`CLOUDFLARE_API_TOKEN`（不要把 Token 发在聊天里）；
+3. 触发方式：push 到 `main`，或在 Actions 里手动运行 `Deploy to Cloudflare Pages`。
+4. Account ID 可以放 Secret `CLOUDFLARE_ACCOUNT_ID`，或放 Variable `CLOUDFLARE_ACCOUNT_ID`（workflow 两者都支持；当前已配置为 Variable）；
+5. 可选 Variables：`CF_PAGES_PROJECT`（默认 `caochang`）、`SITE_URL`（默认 `https://caochang.pages.dev`，绑定自定义域名后改成实际地址）。
 
 手动部署（已用 wrangler 登录本机时）：
 
@@ -124,4 +125,10 @@ npx wrangler pages deploy dist --project-name=caochang --branch=main
 - [x] 两个 T4 原型与截图（已归档）
 - [x] T4 选定「终端牧场」并合入正式文章页
 - [ ] 配置 `CLOUDFLARE_API_TOKEN` 后实现 push 自动部署
-- [ ] 在线上环境验收（https://caochang.pages.dev）
+- [x] 在线上环境验收（https://caochang.pages.dev，2026-12-30）
+
+### 线上验收记录（2026-12-30）
+
+- 首页、3 篇文章页、归档、标签页与标签详情页、关于页、RSS、sitemap、robots.txt、og.png 全部返回 200；不存在的路径返回 404（「迷路的羊」页）。
+- 移动端 Lighthouse（生产环境）：首页、文章页、归档、标签、关于 的性能 / 无障碍 / 最佳实践 / SEO 均为 100。
+- 浏览器实测（移动视口）：首页暗色切换正常；文章页终端栏 `help`、`theme` 命令可用；归档列出 3 篇文章；无页面脚本错误（除测试 404 页时的预期 404 请求）。
