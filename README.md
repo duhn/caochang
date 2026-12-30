@@ -124,7 +124,7 @@ npx wrangler pages deploy dist --project-name=caochang --branch=main
 - [x] 首页、文章页（MDX + 代码高亮 + 目录）、归档、标签、关于、404、RSS、sitemap、暗色模式、移动端
 - [x] 两个 T4 原型与截图（已归档）
 - [x] T4 选定「终端牧场」并合入正式文章页
-- [ ] 配置 `CLOUDFLARE_API_TOKEN` 后实现 push 自动部署
+- [x] 配置 `CLOUDFLARE_API_TOKEN` 后实现 push 自动部署（2026-12-30 已验证：手动触发与 push 均成功部署）
 - [x] 在线上环境验收（https://caochang.pages.dev，2026-12-30）
 
 ### 线上验收记录（2026-12-30）
